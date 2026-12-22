@@ -1,0 +1,8 @@
+# made while running
+data/
+
+# local tools
+.claude/
+node_modules/
+.DS_Store
+.env*

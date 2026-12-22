@@ -1,0 +1,13 @@
+{
+  "name": "oddball",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live scores, obscure stats and achievements across 26 leagues",
+  "scripts": {
+    "start": "node server.mjs",
+    "phone": "node server.mjs --phone",
+    "test": "node --test test/badges.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

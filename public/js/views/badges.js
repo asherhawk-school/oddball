@@ -1,0 +1,14 @@
+import { api, esc, $, fromYmd, dayL } from '../util.js';
+import { LG } from '../store.js';
+import { badge, gsrc, load, empty, chips, tabs, mile, medal, TIER } from '../ui.js';
+import { strip } from './scores.js';
+let items = [], tier = 'all', cur;
+const DEEP = ['basketball', 'football', 'baseball', 'hockey', 'soccer'];
+export async function render(main, [mode = 'wall', lg = 'nba', date]) {
+  if (!['wall', 'watch'].includes(mode)) mode = 'wall'; const Ls = LG.list.filter(l => mode === 'watch' ? l.career && l.key !== 'cfb' : DEEP.includes(l.sport)); if (!Ls.some(l => l.key === lg)) lg = 'nba'; const d = /^\d{8}$/.test(date || '') ? date : LG.today, me = cur = `${mode}${lg}${d}`;
+  main.innerHTML = `<div class="stack"><h1>Badges</h1><p class="mute">Every streak, milestone and meltdown the engine finds. The shape tells you how rare it is.</p>${tabs([['wall', 'Badge wall', `#/badges/wall/${lg}`], ['watch', 'Milestone watch', `#/badges/watch/${lg}`]], mode)}${chips(Ls.map(l => [l.key, l.short, `#/badges/${mode}/${l.key}${mode === 'wall' ? '/' + d : ''}`]), lg)}${mode === 'wall' ? strip(d, x => `#/badges/wall/${lg}/${x}`) : ''}<div id="bw" class="stack">${load(4)}</div></div>`;
+  if (mode === 'watch') { const r = await api(`watch?league=${lg}`); if (cur !== me) return; $('#bw').innerHTML = r.items.length ? `<div class="two"><section class="card"><h2>About to happen</h2>${r.items.filter((_, i) => i % 2 === 0).map(m => mile({ ...m, lg })).join('')}</section><section class="card"><h2>Also close</h2>${r.items.filter((_, i) => i % 2).map(m => mile({ ...m, lg })).join('')}</section></div>` : empty('Nobody is close right now', 'This fills up during the season.'); return; }
+  const r = await api(`badges?league=${lg}&date=${d}`); if (cur !== me) return; items = r.items.map(b => ({ ...b, lg })); draw(r);
+}
+let last; function draw(r = last) { last = r; const n = t => items.filter(b => t === 'all' || b.tier === t).length, l = items.filter(b => tier === 'all' || b.tier === tier).sort((a, b) => Object.keys(TIER).indexOf(a.tier) - Object.keys(TIER).indexOf(b.tier)); $('#bw').innerHTML = `<div class="chips">${['all', 'legendary', 'epic', 'rare', 'cursed', 'common'].map(t => `<button class="chip" data-act="tier" data-k="${t}" aria-pressed="${t === tier}">${t === 'all' ? 'All' : `${medal({ tier: t, title: ' ' }, 18)}${TIER[t]}`} ${n(t)}</button>`).join('')}</div>${r.scanned < r.games ? `<p class="mute sm">Showing the top ${r.scanned} of ${r.games} games, ranked teams first.</p>` : ''}${l.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">${l.map(b => badge(b, { lg: b.lg, src: gsrc(b.g) })).join('')}</div>` : empty(r.games ? 'No badges in this tier' : 'No finished games on this date', r.games ? 'Try another tier.' : 'Pick another day above. Past seasons work too.')}`; }
+export function act(a, el) { tier = el.dataset.k; draw(); }

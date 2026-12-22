@@ -4,7 +4,7 @@ export const url = s => /^https:\/\/([\w-]+\.)*(espncdn\.com|espn\.com|akamaized
 /** Ask ESPN's image service for a small version, so lists load fast. */
 export const img = (s, w = 80) => { const u = url(s); if (!u) return ''; const m = (s || '').match(/^https:\/\/a\d?\.espncdn\.com(\/(?:i|media|guid)\/[^?]+)$/); return m ? `https://a.espncdn.com/combiner/i?img=${encodeURIComponent(m[1])}&amp;w=${w * 2}&amp;h=${w * 2}&amp;scale=crop&amp;cquality=80` : u; };
 export const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
-export async function api(p) { const r = await fetch('/api/' + p); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Request failed'); return j; }
+export { api } from './backend.js';
 export const hex = (c, d = '3a3f58') => '#' + (/^[0-9a-f]{6}$/i.test(c || '') ? c : d);
 const lum = h => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
 /** A team color dark enough for white text. */

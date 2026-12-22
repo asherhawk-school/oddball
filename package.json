@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.mjs",
     "phone": "node server.mjs --phone",
-    "test": "node --test test/badges.test.mjs"
+    "test": "node --test test/badges.test.mjs test/site.test.mjs",
+    "site": "node tools/build-site.mjs"
   },
   "engines": { "node": ">=20" }
 }

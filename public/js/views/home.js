@@ -1,4 +1,5 @@
 import { api, esc, $, ymd } from '../util.js';
+import { STATIC } from '../backend.js';
 import { S, LG, put, live, isFav, payCards } from '../store.js';
 import { evCard, feedItem, load, empty, mile, chips, lgName } from '../ui.js';
 let feed = [], filt = 'all';
@@ -11,7 +12,7 @@ export async function render(main) {
   api('day').then(d => { const ev = d.leagues.flatMap(l => l.events.flatMap(e => e.matches ? e.matches : [e])).map(put), ten = {}; const top = ev.sort((a, b) => score(b) - score(a)).filter(e => e.kind !== 'match' || (ten[e.lg] = (ten[e.lg] || 0) + 1) <= 2).slice(0, 18); if ($('#strip')) $('#strip').innerHTML = top.length ? `<div class="strip">${top.map(e => evCard(e, 1)).join('')}</div>` : empty('No games today', 'Pick another date on the Scores page.'); }).catch(e => { if ($('#strip')) $('#strip').innerHTML = empty('Scores did not load', e.message); });
   api('feed').then(d => { feed = d.items; payCards(feed); draw(); }).catch(() => {});
   const wl = ['nba', 'nfl', 'nhl', 'mlb'].filter(k => k !== 'mlb' || [2, 3, 4, 5, 6, 7, 8].includes(new Date().getMonth()));
-  Promise.all([Promise.all(wl.map(k => api('watch?league=' + k).then(r => r.items.map(m => ({ ...m, lg: k }))).catch(() => []))), api('news').catch(() => ({ news: [] }))]).then(([w, n]) => { const el = $('#side'); if (!el) return; const near = w.flatMap(x => x.filter(m => m.tier !== 'common').slice(0, 3)).sort((a, b) => a.eta - b.eta).slice(0, 7); el.innerHTML = `${near.length ? `<section class="card"><div class="row between"><h2>Milestone watch</h2><a class="sm mute" href="#/badges/watch/nba">All</a></div>${near.map(mile).join('')}</section>` : ''}<section class="card stack" style="gap:12px"><h2>Headlines</h2>${n.news.slice(0, 8).map(news).join('')}</section>`; });
+  Promise.all([Promise.all(wl.map(k => api('watch?league=' + k + (STATIC ? '&top=14' : '')).then(r => r.items.map(m => ({ ...m, lg: k }))).catch(() => []))), api('news').catch(() => ({ news: [] }))]).then(([w, n]) => { const el = $('#side'); if (!el) return; const near = w.flatMap(x => x.filter(m => m.tier !== 'common').slice(0, 3)).sort((a, b) => a.eta - b.eta).slice(0, 7); el.innerHTML = `${near.length ? `<section class="card"><div class="row between"><h2>Milestone watch</h2><a class="sm mute" href="#/badges/watch/nba">All</a></div>${near.map(mile).join('')}</section>` : ''}<section class="card stack" style="gap:12px"><h2>Headlines</h2>${n.news.slice(0, 8).map(news).join('')}</section>`; });
 }
 export const news = a => `<a class="row" style="align-items:flex-start" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"><span class="grow"><b class="sm" style="display:block;line-height:1.3">${esc(a.h)}</b><span class="mute xs">${esc(a.lg ? lgName(a.lg) : '')}</span></span></a>`;
 export function draw() { const el = $('#feed'); if (el) el.innerHTML = list(); }

@@ -1,5 +1,6 @@
 # made while running
 data/
+_site/
 
 # local tools
 .claude/
